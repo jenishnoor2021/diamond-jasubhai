@@ -131,6 +131,7 @@ Route::group(['middleware' => ['auth', 'usersession']], function () {
 
     Route::get("admin/worker_report", [AdminExpenceController::class, 'workerReport'])->name('admin.worker.report');
     Route::get('admin/generate-worker-pdf', [AdminExpenceController::class, 'generateWorkerPdf'])->name('generate-worker-pdf');
+    Route::get('admin/generate-worker-excel', [AdminExpenceController::class, 'generateWorkerExcel'])->name('generate-worker-excel');
 
     Route::get("admin/worker_issue_report", [AdminExpenceController::class, 'workerIssueReport'])->name('admin.workerissue.report');
     Route::get('admin/generate-worker-issue-pdf', [AdminExpenceController::class, 'generateWorkerIssuePdf'])->name('generate-worker-issue-pdf');

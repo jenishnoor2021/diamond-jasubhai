@@ -213,6 +213,15 @@ class AdminExpenceController extends Controller
     {
         $designations = Designation::get();
 
+        $reportData = $this->getWorkerReportData($request);
+        $worker_detail = $reportData['worker_detail'];
+        $data = $reportData['data'];
+
+        return view('admin.reports.worker_report', compact('designations', 'data', 'worker_detail'));
+    }
+
+    private function getWorkerReportData(Request $request)
+    {
         $designation = $request->input('designation');
         $worker_name = $request->input('worker_name');
         $startDate = $request->input('start_date');
@@ -224,22 +233,30 @@ class AdminExpenceController extends Controller
         $data = [];
         $getdeliverddimonds = [];
 
-        if (isset($startDate) && isset($endDate)) {
+        if (!empty($startDate) && !empty($endDate)) {
             if ($category == 'Outter') {
-                $getdeliverddimonds = Dimond::whereDate('updated_at', '>=', $startDate)->whereDate('updated_at', '<=', $endDate)->pluck('id')->toArray();
-            }
-            if ($category != 'Outter') {
+                $getdeliverddimonds = Dimond::whereDate('updated_at', '>=', $startDate)
+                    ->whereDate('updated_at', '<=', $endDate)
+                    ->pluck('id')
+                    ->toArray();
+            } elseif ($category != 'Outter') {
                 if ($whichDiamond == 'updated_at') {
-                    $getdeliverddimonds = Dimond::whereDate($whichDiamond, '>=', $startDate)->whereDate($whichDiamond, '<=', $endDate)->pluck('id')->toArray();
-                }
-                if ($whichDiamond == 'delevery_date') {
-                    $getdeliverddimonds = Dimond::where('status', 'Delivered')->whereDate($whichDiamond, '>=', $startDate)->whereDate($whichDiamond, '<=', $endDate)->pluck('id')->toArray();
+                    $getdeliverddimonds = Dimond::whereDate($whichDiamond, '>=', $startDate)
+                        ->whereDate($whichDiamond, '<=', $endDate)
+                        ->pluck('id')
+                        ->toArray();
+                } elseif ($whichDiamond == 'delevery_date') {
+                    $getdeliverddimonds = Dimond::where('status', 'Delivered')
+                        ->whereDate($whichDiamond, '>=', $startDate)
+                        ->whereDate($whichDiamond, '<=', $endDate)
+                        ->pluck('id')
+                        ->toArray();
                 }
             }
         }
 
-        if (isset($getdeliverddimonds)) {
-            if (isset($category) && $category != 'all') {
+        if (!empty($getdeliverddimonds)) {
+            if (!empty($category) && $category != 'all') {
                 $categorydesignation = Designation::where('category', $category)->pluck('name')->toArray();
                 if ($designation != 'all') {
                     if ($worker_name != 'all') {
@@ -254,7 +271,7 @@ class AdminExpenceController extends Controller
                     $data = Process::whereIn('dimonds_id', $getdeliverddimonds)->whereIn('designation', $categorydesignation)->get();
                 }
             } else {
-                if (isset($designation) && $designation != 'all') {
+                if (!empty($designation) && $designation != 'all') {
                     if ($worker_name != 'all') {
                         $worker_detail = Worker::where(['designation' => $designation, 'fname' => $worker_name, 'is_active' => 1])->get();
                         $data = Process::whereIn('dimonds_id', $getdeliverddimonds)->where(['designation' => $designation, 'worker_name' => $worker_name])->get();
@@ -262,16 +279,14 @@ class AdminExpenceController extends Controller
                         $worker_detail = Worker::where('designation', $designation)->where('is_active', 1)->get();
                         $data = Process::whereIn('dimonds_id', $getdeliverddimonds)->where(['designation' => $designation])->get();
                     }
-                } else {
-                    if (isset($startDate) && isset($endDate)) {
-                        $worker_detail = Worker::where('is_active', 1)->get();
-                        $data = Process::whereIn('dimonds_id', $getdeliverddimonds)->get();
-                    }
+                } elseif (!empty($startDate) && !empty($endDate)) {
+                    $worker_detail = Worker::where('is_active', 1)->get();
+                    $data = Process::whereIn('dimonds_id', $getdeliverddimonds)->get();
                 }
             }
         }
 
-        return view('admin.reports.worker_report', compact('designations', 'data', 'worker_detail'));
+        return compact('worker_detail', 'data');
     }
 
     public function generateWorkerPdf(Request $request)
@@ -288,64 +303,168 @@ class AdminExpenceController extends Controller
             return Redirect::back()->withInput($request->all())->withErrors($validator);
         }
 
-        $designation = $request->input('designation');
+        $reportData = $this->getWorkerReportData($request);
+        $worker_detail = $reportData['worker_detail'];
+        $data = $reportData['data'];
         $worker_name = $request->input('worker_name');
-        $startDate = $request->input('start_date');
-        $endDate = $request->input('end_date');
-        $category = $request->input('category');
-        $whichDiamond = $request->input('which_diamond');
-
-        $worker_detail = [];
-        $data = [];
-        $whichDiamond = $request->input('which_diamond');
-
-        if (isset($startDate) && isset($endDate)) {
-            if ($category == 'Outter') {
-                $getdeliverddimonds = Dimond::whereDate('updated_at', '>=', $startDate)->whereDate('updated_at', '<=', $endDate)->pluck('id')->toArray();
-            }
-            if ($category != 'Outter') {
-                if ($whichDiamond == 'updated_at') {
-                    $getdeliverddimonds = Dimond::whereDate($whichDiamond, '>=', $startDate)->whereDate($whichDiamond, '<=', $endDate)->pluck('id')->toArray();
-                }
-                if ($whichDiamond == 'delevery_date') {
-                    $getdeliverddimonds = Dimond::where('status', 'Delivered')->whereDate($whichDiamond, '>=', $startDate)->whereDate($whichDiamond, '<=', $endDate)->pluck('id')->toArray();
-                }
-            }
-        }
-
-        if ($category != 'all') {
-            $categorydesignation = Designation::where('category', $category)->pluck('name')->toArray();
-            if ($designation != 'all') {
-                if ($worker_name != 'all') {
-                    $worker_detail = Worker::where(['designation' => $designation, 'fname' => $worker_name, 'is_active' => 1])->get();
-                    $data = Process::whereIn('dimonds_id', $getdeliverddimonds)->where(['designation' => $designation, 'worker_name' => $worker_name])->get();
-                } else {
-                    $worker_detail = Worker::where('designation', $designation)->where('is_active', 1)->get();
-                    $data = Process::whereIn('dimonds_id', $getdeliverddimonds)->where(['designation' => $designation])
-                        ->get();
-                }
-            } else {
-                $worker_detail = Worker::whereIn('designation', $categorydesignation)->where('is_active', 1)->get();
-                $data = Process::whereIn('dimonds_id', $getdeliverddimonds)->whereIn('designation', $categorydesignation)->get();
-            }
-        } else {
-            if ($designation != 'all') {
-                if ($worker_name != 'all') {
-                    $worker_detail = Worker::where(['designation' => $designation, 'fname' => $worker_name, 'is_active' => 1])->get();
-                    $data = Process::whereIn('dimonds_id', $getdeliverddimonds)->where(['designation' => $designation, 'worker_name' => $worker_name])->get();
-                } else {
-                    $worker_detail = Worker::where('designation', $designation)->where('is_active', 1)->get();
-                    $data = Process::whereIn('dimonds_id', $getdeliverddimonds)->where(['designation' => $designation])->get();
-                }
-            } else {
-                $worker_detail = Worker::where('is_active', 1)->get();
-                $data = Process::whereIn('dimonds_id', $getdeliverddimonds)->get();
-            }
-        }
 
         $pdf = PDF::loadView('admin.reports.worker_pdf_template', compact('data', 'worker_name', 'worker_detail'));
         // Session::flash('success', "Download Record Successfully");
         return $pdf->download('generate-' . $worker_name . '-report.pdf');
+    }
+
+    public function generateWorkerExcel(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'start_date' => 'required',
+            'end_date' => 'required',
+            'designation' => 'required',
+            'worker_name' => 'required',
+            'category' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            return Redirect::back()->withInput($request->all())->withErrors($validator);
+        }
+
+        $reportData = $this->getWorkerReportData($request);
+        $worker_detail = $reportData['worker_detail'];
+        $data = $reportData['data'];
+        $category = $request->input('category');
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Worker Report');
+
+        $headers = [
+            'Sr.',
+            'Worker Name',
+            'Diamond Name',
+            'Diamond Barcode',
+            'Party Name',
+            'Issue Date',
+            'Return Date',
+            'Issue Weight',
+            'Return Weight',
+            'Required Weight',
+            'Amount',
+            'Shape',
+            'Clarity',
+            'Color',
+            'Cut',
+            'Polish',
+            'Symmetry',
+            'Created Date',
+            'Delivery Date',
+        ];
+
+        $rowIndex = 1;
+        $serial = 1;
+
+        if (empty($worker_detail)) {
+            $worker_detail = [(object) ['fname' => 'All', 'lname' => 'Workers']];
+        }
+
+        foreach ($worker_detail as $worker) {
+            $workerName = trim($worker->fname . ' ' . $worker->lname);
+
+            $sheet->setCellValue("A{$rowIndex}", "Worker: {$workerName}");
+            $sheet->mergeCells("A{$rowIndex}:S{$rowIndex}");
+            $rowIndex++;
+            $sheet->fromArray($headers, null, "A{$rowIndex}");
+            $rowIndex++;
+
+            $sectionStart = $rowIndex;
+            $sectionSerial = 1;
+            $dimondsBarcodeArray = [];
+            $sectionIssueTotal = 0;
+            $sectionReturnTotal = 0;
+            $sectionRequiredTotal = 0;
+
+            foreach ($data as $da) {
+                if ($worker->fname != $da->worker_name) {
+                    continue;
+                }
+
+                $getdimond = Dimond::where('barcode_number', $da->dimonds_barcode)->first();
+                $lastrecord = Process::where('dimonds_barcode', $da->dimonds_barcode)
+                    ->where('worker_name', $worker->fname)
+                    ->latest()
+                    ->first();
+                $lastReturnWeight = optional($lastrecord)->return_weight;
+
+                $shouldInclude = false;
+                if (isset($getdimond) && ($da->price != 0) && ($category == 'Inner')) {
+                    $shouldInclude = true;
+                } elseif ($category == 'Outter' && !in_array($da->dimonds_barcode, $dimondsBarcodeArray)) {
+                    $dimondsBarcodeArray[] = $da->dimonds_barcode;
+                    $shouldInclude = true;
+                } elseif ($da->price != 0) {
+                    $shouldInclude = true;
+                }
+
+                if (!$shouldInclude) {
+                    continue;
+                }
+
+                $diamondName = optional($da->dimonds)->dimond_name ?? $da->dimond_name ?? '';
+
+                $sheet->fromArray([
+                    $sectionSerial,
+                    $workerName,
+                    $diamondName,
+                    $da->dimonds_barcode,
+                    optional($getdimond->parties)->fname ?? '-',
+                    $da->issue_date ? Carbon::parse($da->issue_date)->format('d-m-Y') : '',
+                    $da->return_date ? Carbon::parse($da->return_date)->format('d-m-Y') : '',
+                    $da->issue_weight,
+                    $lastReturnWeight ?? '',
+                    optional($getdimond)->required_weight ?? '',
+                    $da->price,
+                    optional($getdimond)->shape ?? '',
+                    optional($getdimond)->clarity ?? '',
+                    optional($getdimond)->color ?? '',
+                    optional($getdimond)->cut ?? '',
+                    optional($getdimond)->polish ?? '',
+                    optional($getdimond)->symmetry ?? '',
+                    optional($getdimond)->created_at ? Carbon::parse($getdimond->created_at)->format('d-m-Y') : '',
+                    optional($getdimond)->delevery_date ? Carbon::parse($getdimond->delevery_date)->format('d-m-Y') : '',
+                ], null, "A{$rowIndex}");
+
+                $sectionIssueTotal += floatval($da->issue_weight ?? 0);
+                $sectionReturnTotal += floatval($lastReturnWeight ?? 0);
+                $sectionRequiredTotal += floatval(optional($getdimond)->required_weight ?? 0);
+                $sectionSerial++;
+                $rowIndex++;
+            }
+
+            if ($rowIndex === $sectionStart) {
+                $sheet->setCellValue("A{$rowIndex}", 'No records for this worker.');
+                $rowIndex++;
+            } else {
+                $sheet->setCellValue("A{$rowIndex}", 'Total');
+                $sheet->setCellValue("H{$rowIndex}", $sectionIssueTotal);
+                $sheet->setCellValue("I{$rowIndex}", $sectionReturnTotal);
+                $sheet->setCellValue("J{$rowIndex}", $sectionRequiredTotal);
+                $rowIndex++;
+            }
+
+            $rowIndex += 2;
+        }
+
+        $writer = new Xlsx($spreadsheet);
+
+        if (ob_get_length()) {
+            ob_clean();
+        }
+
+        ob_start();
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment; filename="worker_report.xlsx"');
+
+        $writer->save('php://output');
+        exit;
     }
 
     public function workerIssueReport(Request $request)

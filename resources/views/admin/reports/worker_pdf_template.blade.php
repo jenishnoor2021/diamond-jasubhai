@@ -191,7 +191,7 @@ use App\Models\Process;
           <th>Issues Weight</th>
           <th>Return Weight</th>
           <th>Required Weight</th>
-          <th width="20%">Amount</th>
+          <th>Amount</th>
           <th>Created date</th>
           <th>Delivery date</th>
         </tr>
@@ -298,7 +298,7 @@ use App\Models\Process;
         @endif
         @endforeach
         <tr>
-          <td colspan="8">
+          <td colspan="14">
             <b>
               <h4>Total Amount</h4>
             </b>

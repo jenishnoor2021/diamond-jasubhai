@@ -68,6 +68,9 @@ use App\Models\Process;
                 <label for="worker_name">Worker</label>
                 <select name="worker_name" id="worker_name" class="custom-select form-control form-control-rounded" required>
                   <option value="">Select worker</option>
+                  @if(request()->has('worker_name'))
+                  <option value="{{ request()->get('worker_name') }}" selected>{{ request()->get('worker_name') }}</option>
+                  @endif
                 </select>
                 @if($errors->has('worker_name'))
                 <div class="error text-danger">{{ $errors->first('worker_name') }}</div>
@@ -78,8 +81,8 @@ use App\Models\Process;
               <div class="form-group">
                 <label for="which_diamond">Date</label>
                 <select name="which_diamond" id="which_diamond" class="custom-select form-control form-control-rounded" required>
-                  <option value="delevery_date">Deliverd</option>
-                  <option value="updated_at">Reguler</option>
+                  <option value="delevery_date" {{ request()->get('which_diamond') == 'delevery_date' ? 'selected' : '' }}>Deliverd</option>
+                  <option value="updated_at" {{ request()->get('which_diamond') == 'updated_at' ? 'selected' : '' }}>Reguler</option>
                 </select>
                 @if($errors->has('which_diamond'))
                 <div class="error text-danger">{{ $errors->first('which_diamond') }}</div>
@@ -89,7 +92,7 @@ use App\Models\Process;
             <div class="col-2">
               <div class="form-group">
                 <label for="start_date">Start Date:</label>
-                <input type="date" name="start_date" class="form-control form-control-rounded" id="start_date" value="{{ old('start_date') }}" required>
+                <input type="date" name="start_date" class="form-control form-control-rounded" id="start_date" value="{{ request()->get('start_date', old('start_date')) }}" required>
                 @if($errors->has('start_date'))
                 <div class="error text-danger">{{ $errors->first('start_date') }}</div>
                 @endif
@@ -98,7 +101,7 @@ use App\Models\Process;
             <div class="col-2">
               <div class="form-group">
                 <label for="end_date">End Date:</label>
-                <input type="date" name="end_date" class="form-control form-control-rounded" id="end_date" value="{{ old('end_date') }}" required>
+                <input type="date" name="end_date" class="form-control form-control-rounded" id="end_date" value="{{ request()->get('end_date', old('end_date')) }}" required>
                 @if($errors->has('end_date'))
                 <div class="error text-danger">{{ $errors->first('end_date') }}</div>
                 @endif
@@ -109,6 +112,7 @@ use App\Models\Process;
             <!-- <button type="submit" class="btn btn-light btn-round px-5">Generate PDF</button> -->
             <button type="button" id="get_list" class="btn btn-light btn-round px-5 mt-4">List</button>
             <button type="button" id="download_list" class="btn btn-light btn-round px-5 mt-4">Download</button>
+            <button type="button" id="export_excel" class="btn btn-light btn-round px-5 mt-4">Export Excel</button>
             <a href="/admin/worker_report" class="btn btn-light btn-round px-5 mt-4">Clear</a>
           </div>
         </form>
@@ -371,6 +375,7 @@ use App\Models\Process;
     var form = document.getElementById('myWorkerForm');
     var button1 = document.getElementById('get_list');
     var button2 = document.getElementById('download_list');
+    var button3 = document.getElementById('export_excel');
 
     button1.addEventListener('click', function() {
       if (document.getElementById('start_date').value == '') {
@@ -401,6 +406,20 @@ use App\Models\Process;
       // Change the form action for button 2
       form.action = "{{ route('generate-worker-pdf') }}";
       // Submit the form
+      form.submit();
+    });
+
+    button3.addEventListener('click', function() {
+      if (document.getElementById('start_date').value == '') {
+        alert("Enter Start date");
+        return false;
+      }
+
+      if (document.getElementById('end_date').value == '') {
+        alert("Enter End date");
+        return false;
+      }
+      form.action = "{{ route('generate-worker-excel') }}";
       form.submit();
     });
   });
