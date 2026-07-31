@@ -6,6 +6,9 @@ use App\Models\Process;
 @extends('layouts.admin')
 @section('content')
 @section('style')
+<!-- DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.12.1/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.2.3/css/buttons.dataTables.min.css">
 <style>
   .dt-button.buttons-html5 {
     background-color: aliceblue;
@@ -271,14 +274,28 @@ use App\Models\Process;
               } ?>
               @endif
               @endforeach
+            <tfoot>
               <tr style="font-weight:bold;">
-                <td colspan="6">Total</td>
+                <td>Total</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
                 <td>{{ number_format($workerTotalIssueWeight, 3) }}</td>
                 <td>{{ number_format($workerTotalReturnWeight, 3) }}</td>
                 <td>{{ number_format($workerTotalRequiredWeight, 3) }}</td>
-                <td colspan="9"></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
               </tr>
-            </tbody>
+            </tfoot>
           </table>
         </div>
         @endforeach
@@ -293,30 +310,47 @@ use App\Models\Process;
 @endsection
 
 @section('script')
-<script src="https://cdn.datatables.net/1.12.1/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.html5.min.js"></script>
-
 <script>
-  $(document).ready(function() {
-    @foreach($worker_detail as $worker)
-    $("#exportworkerTable_{{ $worker->id }}").DataTable({
-      dom: 'Blfrtip',
-      buttons: [{
-          extend: 'pdf',
-        },
-        {
-          extend: 'csv',
-        },
-        {
-          extend: 'excel',
-        }
-      ]
-    });
-    @endforeach
+  $(window).on('load', function() {
+    if (typeof $.fn.DataTable === 'undefined') {
+      console.error('DataTable is not loaded');
+      return;
+    }
+    <?php if (count($data) > 0) {
+      foreach ($worker_detail as $worker): ?>
+        console.log($("#exportworkerTable_{{ $worker->id }} tbody tr").length);
+        $("#exportworkerTable_{{ $worker->id }}").DataTable({
+          dom: 'Blfrtip',
+          paging: true,
+          lengthChange: true,
+          searching: true,
+          info: true,
+          autoWidth: false,
+          buttons: [{
+              extend: 'pdfHtml5',
+              title: 'Worker Report - {{ $worker->fname }} {{ $worker->lname }}',
+              exportOptions: {
+                columns: ':visible'
+              }
+            },
+            {
+              extend: 'csvHtml5',
+              title: 'Worker Report - {{ $worker->fname }} {{ $worker->lname }}',
+              exportOptions: {
+                columns: ':visible'
+              }
+            },
+            {
+              extend: 'excelHtml5',
+              title: 'Worker Report - {{ $worker->fname }} {{ $worker->lname }}',
+              exportOptions: {
+                columns: ':visible'
+              }
+            }
+          ]
+        });
+    <?php endforeach;
+    } ?>
   });
 </script>
 
