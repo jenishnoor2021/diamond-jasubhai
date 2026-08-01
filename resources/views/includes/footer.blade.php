@@ -71,7 +71,7 @@
 <!-- form validation -->
 <script src="https://code.jquery.com/jquery-1.10.2.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.1/jquery.validate.min.js"></script>
-<!-- @yield('script') -->
+@yield('script')
 
 <script type="text/javascript">
   $.ajaxSetup({
@@ -239,8 +239,7 @@
   });
 </script>
 
-<!-- worker_report ma datatable work nathi kartu etle @yield script niche muk u che and above nu comment kar u che -->
-@yield('script')
+@yield('scriptWorker')
 
 </body>
 

@@ -309,7 +309,7 @@ use App\Models\Process;
 
 @endsection
 
-@section('script')
+@section('scriptWorker')
 <script>
   $(window).on('load', function() {
     if (typeof $.fn.DataTable === 'undefined') {
