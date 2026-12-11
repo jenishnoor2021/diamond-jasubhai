@@ -10,6 +10,7 @@ use App\Models\Dimond;
 use App\Models\Repair;
 use App\Models\Worker;
 use App\Models\Process;
+use App\Models\Shape;
 use App\Models\Designation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -100,7 +101,8 @@ class AdminDimondController extends Controller
     public function create()
     {
         $partys = Party::where('is_active', 1)->orderBy('id', 'DESC')->get();
-        return view('admin.dimond.create', compact('partys'));
+        $shapes = Shape::where('is_active', 1)->orderBy('id', 'ASC')->get();
+        return view('admin.dimond.create', compact('partys', 'shapes'));
     }
 
     /**
@@ -210,7 +212,11 @@ class AdminDimondController extends Controller
     {
         $dimond = Dimond::findOrFail($id);
         $partys = Party::where('is_active', 1)->orderBy('id', 'DESC')->get();
-        return view('admin.dimond.edit', compact('dimond', 'partys'));
+        $shapes = Shape::where('is_active', 1)
+            ->orWhere('name', $dimond->shape)
+            ->orderBy('id', 'ASC')
+            ->get();
+        return view('admin.dimond.edit', compact('dimond', 'partys', 'shapes'));
     }
 
     /**
@@ -373,13 +379,22 @@ class AdminDimondController extends Controller
             }
 
             try {
+                $shapeName = trim((string) $row[5]);
+                if ($shapeName !== '') {
+                    $shapeRecord = Shape::firstOrCreate(
+                        ['name' => $shapeName],
+                        ['label' => $shapeName, 'is_active' => 1]
+                    );
+                    $shapeName = $shapeRecord->name;
+                }
+
                 Dimond::create([
                     'parties_id' => trim($row[0]),
                     'janger_no' => trim($row[1]),
                     'dimond_name' => trim($row[2]),
                     'weight' => trim($row[3]),
                     'required_weight' => trim($row[4]),
-                    'shape' => trim($row[5]),
+                    'shape' => $shapeName,
                     'clarity' => trim($row[6]),
                     'color' => trim($row[7]),
                     'cut' => trim($row[8]),

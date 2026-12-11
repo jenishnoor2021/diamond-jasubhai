@@ -44,24 +44,11 @@
                      <label for="shape">Shape</label>
                      <select name="shape" id="shape" class="custom-select" required>
                         <option value="">Select shape</option>
-                        <option value="Round" {{$dimond->shape == 'Round' ? 'selected' : ''}}>Round</option>
-                        <option value="Oval" {{$dimond->shape == 'Oval' ? 'selected' : ''}}>Oval</option>
-                        <option value="Pear" {{$dimond->shape == 'Pear' ? 'selected' : ''}}>Pear</option>
-                        <option value="Cush Mod" {{$dimond->shape == 'Cush Mod' ? 'selected' : ''}}>Cush Mod</option>
-                        <option value="Cush Brill" {{$dimond->shape == 'Cush Brill' ? 'selected' : ''}}>Cush Brill</option>
-                        <option value="Emeraid" {{$dimond->shape == 'Emeraid' ? 'selected' : ''}}>Emeraid</option>
-                        <option value="Radiant" {{$dimond->shape == 'Radiant' ? 'selected' : ''}}>Radiant</option>
-                        <option value="Princess" {{$dimond->shape == 'Princess' ? 'selected' : ''}}>Princess</option>
-                        <option value="Asscher" {{$dimond->shape == 'Asscher' ? 'selected' : ''}}>Asscher</option>
-                        <option value="Square" {{$dimond->shape == 'Square' ? 'selected' : ''}}>Square</option>
-                        <option value="Marquise" {{$dimond->shape == 'Marquise' ? 'selected' : ''}}>Marquise</option>
-                        <option value="Dutch_Marquis" {{$dimond->shape == 'Dutch_Marquis' ? 'selected' : ''}}>Dutch Marquis</option>
-                        <option value="Step_Marquis" {{$dimond->shape == 'Step_Marquis' ? 'selected' : ''}}>Step Marquis</option>
-                        <option value="Heart" {{$dimond->shape == 'Heart' ? 'selected' : ''}}>Heart</option>
-                        <option value="Trilliant" {{$dimond->shape == 'Trilliant' ? 'selected' : ''}}>Trilliant</option>
-                        <option value="Euro Cut" {{$dimond->shape == 'Euro Cut' ? 'selected' : ''}}>Euro Cut</option>
-                        <option value="Old Miner" {{$dimond->shape == 'Old Miner' ? 'selected' : ''}}>Old Miner</option>
-                        <option value="Briolette" {{$dimond->shape == 'Briolette' ? 'selected' : ''}}>Briolette</option>
+                        @isset($shapes)
+                        @foreach($shapes as $shape)
+                        <option value="{{ $shape->name }}" {{$dimond->shape == $shape->name ? 'selected' : ''}}>{{ $shape->display_label }}</option>
+                        @endforeach
+                        @endisset
                      </select>
                   </div>
                </div>

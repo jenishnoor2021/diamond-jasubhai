@@ -65,26 +65,10 @@
                   <div class="form-group">
                      <label for="shape">Shape</label>
                      <select name="shape" id="shape" class="custom-select" style="width:100%" required>
-                        <!-- <option value="">Select shape</option> -->
-                        <option value="Modifiy">Modifiy</option>
-                        <option value="Round">Round</option>
-                        <option value="Oval">Oval</option>
-                        <option value="Pear">Pear</option>
-                        <option value="Cush Mod">Cush Mod</option>
-                        <option value="Cush Brill">Cush Brill</option>
-                        <option value="Emeraid">Emeraid</option>
-                        <option value="Radiant">Radiant</option>
-                        <option value="Princess">Princess</option>
-                        <option value="Asscher">Asscher</option>
-                        <option value="Square">Square</option>
-                        <option value="Marquise">Marquise</option>
-                        <option value="Dutch_Marquis">Dutch Marquis</option>
-                        <option value="Step_Marquis">Step Marquis</option>
-                        <option value="Heart">Heart</option>
-                        <option value="Trilliant">Trilliant</option>
-                        <option value="Euro Cut">Euro Cut</option>
-                        <option value="Old Miner">Old Miner</option>
-                        <option value="Briolette">Briolette</option>
+                        <option value="">Select shape</option>
+                        @foreach($shapes as $shape)
+                        <option value="{{ $shape->name }}" {{ old('shape') == $shape->name ? 'selected' : '' }}>{{ $shape->display_label }}</option>
+                        @endforeach
                      </select>
                      @if($errors->has('shape'))
                      <div class="error text-danger">{{ $errors->first('shape') }}</div>

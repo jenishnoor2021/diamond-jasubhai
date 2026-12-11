@@ -171,7 +171,7 @@
     </ul>
   </li>
 
-  <li class="has-submenu {{ (request()->segment(2) == 'worker_rate') || (request()->segment(2) == 'party_rate') || (request()->segment(2) == 'designation') ? 'active' : '' }}">
+  <li class="has-submenu {{ (request()->segment(2) == 'worker_rate') || (request()->segment(2) == 'party_rate') || (request()->segment(2) == 'designation') || (request()->segment(2) == 'shape') || (request()->segment(2) == 'company') ? 'active' : '' }}">
     <a href="#">
       <i class="icon-settings mr-2"></i> <span>Setting</span>
     </a>
@@ -189,6 +189,11 @@
       <li class="pt-2 pb-2 {{ (request()->segment(2) == 'designation') ? 'active' : '' }}">
         <a href="/admin/designation">
           <span>Designation</span>
+        </a>
+      </li>
+      <li class="pt-2 pb-2 {{ (request()->segment(2) == 'shape') ? 'active' : '' }}">
+        <a href="/admin/shape">
+          <span>Shape</span>
         </a>
       </li>
       <li class="pt-2 pb-2 {{ (request()->segment(2) == 'company') ? 'active' : '' }}">

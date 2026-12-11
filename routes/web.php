@@ -15,6 +15,7 @@ use App\Http\Controllers\AdminSlidersController;
 use App\Http\Controllers\AdminPartyRateController;
 use App\Http\Controllers\AdminWorkerRateController;
 use App\Http\Controllers\AdminDesignationController;
+use App\Http\Controllers\AdminShapeController;
 use App\Http\Controllers\AdminWorkerBarcodeController;
 use App\Http\Controllers\AdminWorkerAttendanceController;
 
@@ -115,6 +116,13 @@ Route::group(['middleware' => ['auth', 'usersession']], function () {
     Route::get('admin/designation/edit/{id}', [AdminDesignationController::class, 'edit'])->name('admin.designation.edit');
     Route::patch('admin/designation/update/{id}', [AdminDesignationController::class, 'update'])->name('admin.designation.update');
     Route::get('admin/designation/destroy/{id}', [AdminDesignationController::class, 'destroy'])->name('admin.designation.destroy');
+
+    Route::get("admin/shape", [AdminShapeController::class, 'index'])->name('admin.shape.index');
+    Route::post('admin/shape/store', [AdminShapeController::class, 'store'])->name('admin.shape.store');
+    Route::get('admin/shape/edit/{id}', [AdminShapeController::class, 'edit'])->name('admin.shape.edit');
+    Route::patch('admin/shape/update/{id}', [AdminShapeController::class, 'update'])->name('admin.shape.update');
+    Route::get('admin/shape/destroy/{id}', [AdminShapeController::class, 'destroy'])->name('admin.shape.destroy');
+    Route::get('admin/shape/active/{id}', [AdminShapeController::class, 'shapeActive'])->name('admin.shape.active');
 
     Route::get("admin/expense", [AdminExpenceController::class, 'index'])->name('admin.expense.index');
     Route::get('admin/expense/show/{id}', [AdminExpenceController::class, 'show'])->name('admin.expense.show');
